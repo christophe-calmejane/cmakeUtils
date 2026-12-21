@@ -972,26 +972,54 @@ endfunction()
 # Optional parameters:
 #  - "MACOS <Min version>" => Set the minimum version for macOS platform
 #  - "IOS <Min version>" => Set the minimum version for iOS platform
+function(_cu_restore_apple_minimum_version)
+	get_property(minimumVersion GLOBAL PROPERTY CU_APPLE_MINIMUM_VERSION)
+	if(minimumVersion)
+		set(CMAKE_OSX_DEPLOYMENT_TARGET ${minimumVersion} CACHE INTERNAL "Force minimum target version" FORCE)
+	endif()
+endfunction()
+
 function(cu_setup_apple_minimum_versions)
+	# Check for cmake minimum version
+	cmake_minimum_required(VERSION 3.21) # CMP0126 and cmake_language(DEFER) are required
+
 	# Parse arguments
 	cmake_parse_arguments(CUSAMV "" "MACOS;IOS" "" ${ARGN})
 
 	# Get the correct variable to check
+	set(requestedVersion "")
 	if(CMAKE_SYSTEM_NAME AND CMAKE_SYSTEM_NAME STREQUAL "iOS")
-		set(PARAM_TO_READ "CUSAMV_IOS")
+		set(requestedVersion "${CUSAMV_IOS}")
 	elseif(CMAKE_SYSTEM_NAME AND CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-		set(PARAM_TO_READ "CUSAMV_MACOS")
+		set(requestedVersion "${CUSAMV_MACOS}")
 	endif()
 
-	if(${PARAM_TO_READ})
-		# We only want to override the minimum version if it is not already set (by this very function) or if it is set to a lower version
-		# This is to override the default minimum version set by the first project() call that automatically sets CMAKE_OSX_DEPLOYMENT_TARGET if not defined
+	if(requestedVersion)
+		# Keep the highest requested target, including a target explicitly provided in the cache
+		set(minimumVersion "${requestedVersion}")
+		get_property(globalMinimumVersion GLOBAL PROPERTY CU_APPLE_MINIMUM_VERSION)
+		if(globalMinimumVersion AND globalMinimumVersion VERSION_GREATER minimumVersion)
+			set(minimumVersion "${globalMinimumVersion}")
+		endif()
+		get_property(cachedMinimumVersion CACHE CMAKE_OSX_DEPLOYMENT_TARGET PROPERTY VALUE)
+		if(cachedMinimumVersion AND cachedMinimumVersion VERSION_GREATER minimumVersion)
+			set(minimumVersion "${cachedMinimumVersion}")
+		endif()
 
-		# We use a global property to store the minimum version set by this function
-		get_property(minimumVersion GLOBAL PROPERTY CU_APPLE_MINIMUM_VERSION)
-		if(NOT DEFINED minimumVersion OR minimumVersion VERSION_LESS ${${PARAM_TO_READ}})
-			set(CMAKE_OSX_DEPLOYMENT_TARGET ${${PARAM_TO_READ}} CACHE INTERNAL "Force minimum target version" FORCE)
-			set_property(GLOBAL PROPERTY CU_APPLE_MINIMUM_VERSION ${${PARAM_TO_READ}})
+		set(CMAKE_OSX_DEPLOYMENT_TARGET "${minimumVersion}" CACHE INTERNAL "Force minimum target version" FORCE)
+		set_property(GLOBAL PROPERTY CU_APPLE_MINIMUM_VERSION "${minimumVersion}")
+
+		# Prevent old subprojects from removing this normal variable when forcing a cache value
+		set(CMAKE_POLICY_DEFAULT_CMP0126 NEW PARENT_SCOPE)
+		set(CMAKE_OSX_DEPLOYMENT_TARGET "${minimumVersion}" PARENT_SCOPE)
+
+		# Restore the cache at the end because a subproject can still overwrite it with FORCE
+		get_property(restoreRegistered GLOBAL PROPERTY CU_APPLE_MINIMUM_VERSION_RESTORE_REGISTERED)
+		if(NOT restoreRegistered)
+			set_property(GLOBAL PROPERTY CU_APPLE_MINIMUM_VERSION_RESTORE_REGISTERED TRUE)
+			cmake_language(DEFER DIRECTORY "${CMAKE_SOURCE_DIR}"
+				ID cu_restore_apple_minimum_version
+				CALL _cu_restore_apple_minimum_version)
 		endif()
 	endif()
 endfunction()
