@@ -126,8 +126,10 @@ endfunction()
 #  - "CODESIGN_ENTITLEMENTS <entitlements file path>" => entitlements to embed in the signature of the binary by macOS codesign utility (not applied to the nested code of a bundle)
 # On macOS, when BINARY_PATH is a bundle, its nested code is signed first (inside-out) with the same identity and options.
 function(cu_sign_binary)
-	# Check for cmake minimum version
+	# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+	cmake_policy(PUSH)
 	cmake_minimum_required(VERSION 3.14)
+	cmake_policy(POP)
 
 	# Parse arguments
 	cmake_parse_arguments(CUSB "" "BINARY_PATH;SIGN_COMMAND;CODESIGN_IDENTITY;CODESIGN_ENTITLEMENTS" "SIGNTOOL_OPTIONS;SIGNTOOL_AGAIN_OPTIONS;CODESIGN_OPTIONS" ${ARGN})

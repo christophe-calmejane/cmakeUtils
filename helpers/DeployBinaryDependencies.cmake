@@ -102,8 +102,10 @@ endfunction()
 #  - "COPIED_FILES_VAR <list of copied files>" => variable receiving the list of copied files (files are appended to this list variable, if it's specified)
 #  - "FAIL_ON_MISSING_TARGET_DEPENDENCY" => If set, the function will fail if a dependency which is a known target cannot be found (default: it will just skip the dependency)
 function(cu_deploy_runtime_binary)
-	# Check for cmake minimum version
+	# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+	cmake_policy(PUSH)
 	cmake_minimum_required(VERSION 3.15) # FOLLOW_SYMLINK_CHAIN added in cmake 3.15
+	cmake_policy(POP)
 
 	# Parse arguments
 	cmake_parse_arguments(CUDRB "FAIL_ON_MISSING_TARGET_DEPENDENCY" "BINARY_PATH;TARGET_DIR;COPIED_FILES_VAR" "SEARCH_DIRS" ${ARGN})

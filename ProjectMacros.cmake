@@ -84,8 +84,10 @@ endif()
 
 # Convert installation path to absolute path (if not already)
 if(NOT IS_ABSOLUTE "${CMAKE_INSTALL_PREFIX}")
-	# Check for cmake minimum version
+	# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+	cmake_policy(PUSH)
 	cmake_minimum_required(VERSION 3.20) # cmake_path added in cmake 3.20
+	cmake_policy(POP)
 	cmake_path(ABSOLUTE_PATH CMAKE_INSTALL_PREFIX BASE_DIRECTORY "${CU_TOP_LEVEL_BINARY_DIR}" NORMALIZE OUTPUT_VARIABLE CMAKE_INSTALL_PREFIX)
 endif()
 
@@ -177,11 +179,10 @@ function(cu_private_detect_arch)
 		message(FATAL_ERROR "Unsupported CMAKE_SYSTEM_NAME: ${CMAKE_SYSTEM_NAME}")
 	endif()
 
-	# Check for cmake minimum version
-	cmake_minimum_required(VERSION 3.25) # return(PROPAGATE) added in cmake 3.25
-	cmake_policy(SET CMP0140 NEW)
-
-	return(PROPAGATE CU_ARCH CU_DOTNET_PLATFORM_TARGET CU_DOTNET_RID_APP CU_DOTNET_RID_NUGET)
+	set(CU_ARCH "${CU_ARCH}" PARENT_SCOPE)
+	set(CU_DOTNET_PLATFORM_TARGET "${CU_DOTNET_PLATFORM_TARGET}" PARENT_SCOPE)
+	set(CU_DOTNET_RID_APP "${CU_DOTNET_RID_APP}" PARENT_SCOPE)
+	set(CU_DOTNET_RID_NUGET "${CU_DOTNET_RID_NUGET}" PARENT_SCOPE)
 endfunction()
 
 #
@@ -764,8 +765,10 @@ function(cu_copy_symbols TARGET_NAME)
 			if(${isFramework})
 				set(DSYM_SRC "$<TARGET_BUNDLE_DIR:${TARGET_NAME}>.dSYM")
 				set(DSYM_DST_NAME "$<TARGET_BUNDLE_DIR_NAME:${TARGET_NAME}>.dSYM")
-				# Check for cmake minimum version
+				# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+				cmake_policy(PUSH)
 				cmake_minimum_required(VERSION 3.24) # TARGET_BUNDLE_DIR_NAME added in cmake 3.24
+				cmake_policy(POP)
 			else()
 				set(DSYM_SRC "$<TARGET_FILE:${TARGET_NAME}>.dSYM")
 				set(DSYM_DST_NAME "$<TARGET_FILE_NAME:${TARGET_NAME}>.dSYM")
@@ -775,8 +778,10 @@ function(cu_copy_symbols TARGET_NAME)
 			if(${isBundle})
 				set(DSYM_SRC "$<TARGET_BUNDLE_DIR:${TARGET_NAME}>.dSYM")
 				set(DSYM_DST_NAME "$<TARGET_BUNDLE_DIR_NAME:${TARGET_NAME}>.dSYM")
-				# Check for cmake minimum version
+				# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+				cmake_policy(PUSH)
 				cmake_minimum_required(VERSION 3.24) # TARGET_BUNDLE_DIR_NAME added in cmake 3.24
+				cmake_policy(POP)
 			else()
 				set(DSYM_SRC "$<TARGET_FILE:${TARGET_NAME}>.dSYM")
 				set(DSYM_DST_NAME "$<TARGET_FILE_NAME:${TARGET_NAME}>.dSYM")
@@ -980,8 +985,10 @@ function(_cu_restore_apple_minimum_version)
 endfunction()
 
 function(cu_setup_apple_minimum_versions)
-	# Check for cmake minimum version
+	# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+	cmake_policy(PUSH)
 	cmake_minimum_required(VERSION 3.21) # CMP0126 and cmake_language(DEFER) are required
+	cmake_policy(POP)
 
 	# Parse arguments
 	cmake_parse_arguments(CUSAMV "" "MACOS;IOS" "" ${ARGN})
@@ -1789,8 +1796,10 @@ function(cu_setup_deploy_runtime TARGET_NAME)
 		set(EXPORT_TARGET_COMMANDS "")
 		set(INSTALL_TARGET_KEYWORD "TARGETS")
 		if(${targetImported})
-			# Check for cmake minimum version
+			# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+			cmake_policy(PUSH)
 			cmake_minimum_required(VERSION 3.21) # IMPORTED_RUNTIME_ARTIFACTS added in cmake 3.21
+			cmake_policy(POP)
 			set(INSTALL_TARGET_KEYWORD "IMPORTED_RUNTIME_ARTIFACTS")
 		else()
 			if(${SDR_EXPORT_TARGET})
@@ -2137,8 +2146,10 @@ endfunction()
 #  - "INSTALL" -> Generate CMake install rules
 # TODO: Add 'SIGN' option and code like in cu_deploy_runtime_target
 function(cu_deploy_lua_bindings CUSTOM_TARGET_NAME SWIG_TARGET_NAME SWIG_MODULE_NAME)
-	# Check for cmake minimum version
+	# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+	cmake_policy(PUSH)
 	cmake_minimum_required(VERSION 3.14)
+	cmake_policy(POP)
 
 	# Parse optional arguments
 	cmake_parse_arguments(CUDLB "INSTALL" "" "" ${ARGN})

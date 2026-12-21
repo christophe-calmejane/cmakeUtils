@@ -93,8 +93,10 @@ endfunction()
 #  - "ATTACH_TO_TARGET_POSTBUILD <target>" => Attach deploy actions to the specified target instead of the target itself (useful for IMPORTED targets)
 #  - "SCRIPT_POSTFIX <string>" => Append a postfix to the generated script name (useful for multiple calls to this function for the same target)
 function(cu_deploy_runtime_target TARGET_NAME)
-	# Check for cmake minimum version
+	# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+	cmake_policy(PUSH)
 	cmake_minimum_required(VERSION 3.14)
+	cmake_policy(POP)
 
 	set(VISITED_DEPENDENCIES)
 	cu_private_target_list_link_libraries("${TARGET_NAME}" "${TARGET_NAME}" _LIBRARY_DEPENDENCIES_OUTPUT _QT_DEPENDENCIES_OUTPUT)

@@ -13,8 +13,10 @@ set(CU_GET_BINARY_DYNAMIC_DEPENDENCIES_INCLUDED true)
 #  - "BINARY_PATH <binary path>" => Path of the binary to retrieve dependencies from
 #  - "DEP_LIST_OUTPUT <variable name>" => Variable name to write result to
 function(cu_get_binary_dynamic_dependencies)
-	# Check for cmake minimum version
+	# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+	cmake_policy(PUSH)
 	cmake_minimum_required(VERSION 3.14)
+	cmake_policy(POP)
 
 	# Parse arguments
 	cmake_parse_arguments(CUGBDD "" "BINARY_PATH;DEP_LIST_OUTPUT" "" ${ARGN})

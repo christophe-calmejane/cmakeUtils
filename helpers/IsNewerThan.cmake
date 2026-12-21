@@ -13,8 +13,10 @@ set(CU_IS_NEWER_THAN_INCLUDED true)
 # Returns TRUE if both files exist and if the first one is stricly newer than the second one
 # If any of the files doesn't exist, TRUE is also returned.
 function(cu_is_newer_than FIRST_FILE SECOND_FILE RESULT_VAR)
-	# Check for cmake minimum version
+	# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+	cmake_policy(PUSH)
 	cmake_minimum_required(VERSION 3.14)
+	cmake_policy(POP)
 
 	# First, check if both files are identical
 	execute_process(COMMAND "${CMAKE_COMMAND}" -E compare_files "${FIRST_FILE}" "${SECOND_FILE}" RESULT_VARIABLE CMD_RESULT OUTPUT_VARIABLE CMD_OUTPUT ERROR_VARIABLE CMD_OUTPUT)

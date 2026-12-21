@@ -29,8 +29,10 @@ set(CU_GENERATE_CSHARP_NUGET_TARGET_FOLDER "${CMAKE_CURRENT_LIST_DIR}")
 #  - "RUNTIME_FILES <source> <destination directory> ..." => Additional files and their directories relative to runtimes/<RID>/native (use "." for the root; generator expressions supported).
 # TODO: Add a new parameter to add more search directories for dependencies (to be added to DEPENDENCIES_SEARCH_DIRS)
 function(cu_generate_csharp_nuget_target)
-	# Check for cmake minimum version
+	# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+	cmake_policy(PUSH)
 	cmake_minimum_required(VERSION 3.27) # TARGET_LINKER_FILE added in cmake 3.27
+	cmake_policy(POP)
 
 	cmake_parse_arguments(CUGCSNT "NATIVE_ONLY" "TARGET_NAME;CSPROJ_TEMPLATE_PATH;CSPROJ_FILE_NAME;NUGET_SOURCE_URL;NUGET_API_KEY;PACKAGE_NAME;PACKAGE_VERSION;RUNTIME_SUBDIRECTORY" "CS_SOURCE_FOLDERS;CS_PACKAGE_DEPENDENCIES;NUGET_PACK_TARGET_DEPENDENCIES;RUNTIME_FILES" ${ARGN})
 

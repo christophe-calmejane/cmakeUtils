@@ -75,8 +75,10 @@ endfunction()
 # Optional parameters:
 #  - "RELOCATION_DIR <binary relocation dir>" => If specified, absolute relocation directory for the binary (current binary's folder is used if not specified)
 function(cu_get_binary_runtime_path)
-	# Check for cmake minimum version
+	# Check for cmake minimum version (in a dedicated policy scope, so the policies of the caller are not changed)
+	cmake_policy(PUSH)
 	cmake_minimum_required(VERSION 3.14)
+	cmake_policy(POP)
 
 	# Parse arguments
 	cmake_parse_arguments(CUGBRP "" "BINARY_PATH;RPATH_OUTPUT;RELOCATION_DIR" "" ${ARGN})

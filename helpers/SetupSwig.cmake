@@ -47,8 +47,14 @@ endfunction()
 #  - "INTERFACE_FILE_COMPILE_OPTIONS_PYTHON <List of compile options>" -> List of compile options to add to the SWIG interface file for PYTHON
 #  - "OUTVAR_PREFIX_SUPPORT_FILES_FOLDER <variable name>" => Variable name prefix to store the support files folder. Full variable name will be ${OUTVAR_PREFIX_SUPPORT_FILES_FOLDER}_${SWIG_LANG}
 function(cu_setup_swig_target)
+	# The whole function runs in a dedicated policy scope (popped at the end of the function), so the policies required below are not applied to the caller
+	cmake_policy(PUSH)
+
 	# Check for cmake minimum version
 	cmake_minimum_required(VERSION 3.29) # Required due to bug in previous versions (https://gitlab.kitware.com/cmake/cmake/-/issues/25405)
+
+	# Set policy
+	cmake_policy(SET CMP0122 NEW) # https://gitlab.kitware.com/cmake/cmake/-/issues/21542 fixed in cmake 3.21
 
 	cmake_parse_arguments(CUSST "REQUIRED;INSTALL_SUPPORT_FILES" "TARGET_NAME;INTERFACE_FILE;SWIG_TARGET_PREFIX;VERSION;OUTVAR_PREFIX_SUPPORT_FILES_FOLDER" "LANGUAGES;FILE_DEPENDENCIES;INSTALL_CONFIGURATIONS;INTERFACE_FILE_COMPILE_OPTIONS;INTERFACE_FILE_COMPILE_OPTIONS_CSHARP;INTERFACE_FILE_COMPILE_OPTIONS_LUA;INTERFACE_FILE_COMPILE_OPTIONS_PYTHON" ${ARGN})
 
@@ -78,10 +84,6 @@ function(cu_setup_swig_target)
 	if(CUSST_INSTALL_CONFIGURATIONS)
 		set(configurationsList ${CUSST_INSTALL_CONFIGURATIONS})
 	endif()
-
-	# Check for cmake minimum version and set policy
-	cmake_minimum_required(VERSION 3.21) # https://gitlab.kitware.com/cmake/cmake/-/issues/21542 fixed in cmake 3.21
-	cmake_policy(SET CMP0122 NEW)
 
 	find_package(SWIG ${CUSST_VERSION} COMPONENTS ${CUSST_LANGUAGES})
 	if(NOT SWIG_FOUND AND SWIG_EXECUTABLE AND NOT SWIG_DIR AND WIN32)
@@ -218,4 +220,6 @@ function(cu_setup_swig_target)
 			message(STATUS "Couldn't find SWIG module or languages")
 		endif()
 	endif()
+
+	cmake_policy(POP)
 endfunction()
